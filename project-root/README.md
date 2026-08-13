@@ -123,7 +123,23 @@ pip install -r requirements.txt
 cp .env.example .env
 # edit .env: DATABASE_URL, SECRET_KEY, AUTH0_* values
 
-uvicorn app.main:app --reload --port 8000
+# confirm which Python the venv is using
+.\.venv\Scripts\python -c "import sys; print(sys.executable)"
+
+# see if fastapi is installed in that interpreter
+.\.venv\Scripts\python -m pip show fastapi
+
+# install all requirements (preferred)
+.\.venv\Scripts\python -m pip install -r .\requirements.txt
+
+# OR install FastAPI only
+.\.venv\Scripts\python -m pip install "fastapi==0.115.0"
+
+# verify install
+.\.venv\Scripts\python -c "import fastapi; print(fastapi.__version__)"
+
+# run the server using the same interpreter
+.\.venv\Scripts\python -m uvicorn app.main:app --reload --port 8000
 ```
 
 Tables are auto-created on startup via `Base.metadata.create_all`. For
