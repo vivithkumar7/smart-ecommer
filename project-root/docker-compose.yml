@@ -1,0 +1,44 @@
+version: "3.9"
+
+# No separate database container needed — both services share a single
+# SQLite file through a shared Docker volume mounted at /app/data.
+
+services:
+  fastapi_backend:
+    build: ./fastapi_backend
+    restart: always
+    ports:
+      - "8000:8000"
+    environment:
+      - DATABASE_URL=sqlite:////app/data/ecommerce.db
+    env_file:
+      - ./fastapi_backend/.env
+    volumes:
+      - sqlite_data:/app/data
+
+  django_admin:
+    build: ./django_admin
+    restart: always
+    ports:
+      - "8001:8000"
+    environment:
+      - DB_PATH=/app/data/ecommerce.db
+    env_file:
+      - ./django_admin/.env
+    volumes:
+      - sqlite_data:/app/data
+    depends_on:
+      - fastapi_backend
+
+  frontend:
+    build: ./frontend
+    restart: always
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - fastapi_backend
+
+volumes:
+  sqlite_data:
